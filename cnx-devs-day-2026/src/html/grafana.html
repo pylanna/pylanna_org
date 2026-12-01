@@ -1,0 +1,382 @@
+<style>
+	.sig-m { --c: var(--blue); } .sig-l { --c: var(--orange); } .sig-t { --c: var(--teal); }
+	.incident { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.4rem; }
+	.incident button { border: 1px solid var(--line); background: var(--tint); color: var(--muted); border-radius: 99px; padding: 0.35rem 0.4rem; font-size: 0.8rem; font-weight: 600; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+	@media (max-width: 560px) { .incident button { font-size: 0.7rem; padding: 0.35rem 0.2rem; } }
+	.incident button.done { background: var(--line); color: var(--fg); }
+	.incident button.now { background: var(--wine); border-color: var(--wine); color: #fff; }
+	.alert { display: flex; gap: 0.8rem; align-items: center; border-radius: var(--r); padding: 0.8rem 1rem; font-weight: 600; }
+	.alert.firing { background: var(--bad-soft); border: 2px solid var(--bad); color: var(--bad); }
+	.alert.okay { background: var(--ok-soft); border: 2px solid var(--ok); color: var(--ok); }
+	.wf { display: grid; grid-template-columns: minmax(0, 11rem) minmax(0, 1fr); gap: 0.35rem 0.8rem; align-items: center; }
+	.wf .svc { font-weight: 700; color: var(--heading); font-size: 0.9rem; }
+	.wf .svc small { display: block; font-weight: 400; color: var(--muted); }
+	.wf .lane { position: relative; height: 2rem; background: var(--tint); border-radius: 6px; }
+	.span { position: absolute; top: 0.25rem; bottom: 0.25rem; border: none; border-radius: 4px; background: var(--c); color: #fff; font-size: 0.78rem; font-weight: 700; padding: 0 0.4rem; cursor: pointer; text-align: left; white-space: nowrap; min-width: 6px; }
+	.span[aria-pressed="true"] { outline: 3px solid var(--gold); outline-offset: 1px; }
+	.span .out { position: absolute; left: calc(100% + 6px); color: var(--fg); }
+</style>
+
+<section class="slide" data-section="Opening" data-title="Title">
+	<div class="panel">
+		<div class="logo-box"><img src="{{img:event}}" alt="CNX"><span>Devs Day 2026</span></div>
+		<h1>Grafana and Friends (LGTM and Beyond)</h1>
+		<p class="sub">Logs, metrics and traces working together, and how RED ties them to the business</p>
+		<p class="gold">Piti Champeethong (Fyi) · Senior Consulting Engineer, MongoDB · 15:15 to 16:05</p>
+		<div class="howto"><span>Swipe, or use ← → to move</span><span>Tap dotted words for a meaning</span><span>Play with the RED simulator</span><span>Answer the Challenge at the end</span></div>
+		<div class="panel-foot"><span class="mono gold">NoAI === Not Only AI</span><span>Sat 12 Dec 2026 · CMU STeP, Chiang Mai</span></div>
+	</div>
+</section>
+
+<section class="slide" data-title="What we cover">
+	<h2>What we cover in 30 minutes</h2>
+	<div class="g g4">
+		<button class="card jump" data-goto="g-signals"><span class="ic c-wine">1</span><h3>Three signals</h3><p>Metrics, logs and traces in plain words.</p></button>
+		<button class="card jump" data-goto="g-lgtm"><span class="ic c-wine">2</span><h3>Meet LGTM</h3><p>Loki, Grafana, Tempo and Mimir, and how they connect.</p></button>
+		<button class="card jump" data-goto="g-red"><span class="ic c-wine">3</span><h3>RED</h3><p>Rate, Errors, Duration: three numbers for every service.</p></button>
+		<button class="card jump" data-goto="g-s1"><span class="ic c-berry">4</span><h3>One incident</h3><p>From alert to root cause at Kad Doi, then 2026 news.</p></button>
+	</div>
+	<div class="plain"><span class="ic">[[FaTrophy]]</span><p>After the content: 10 Challenge Questions. Tap your answers and see your own score.</p></div>
+</section>
+
+<section class="slide" id="g-signals" data-section="Three signals" data-title="Checkout is spinning">
+	<h2>11.11, 20:05: checkout is spinning</h2>
+	<div class="split">
+		<div class="card">
+			<div class="row nowrap"><span class="ic lg c-wine">[[FaStore]]</span><h3 style="font-size:1.6rem">Kad Doi</h3></div>
+			<p>A fictional online shop in Chiang Mai that sells hill-grown coffee and local crafts.</p>
+			<div class="row nowrap"><span class="ic sm">[[FaCloud]]</span><span>Runs in the cloud, and autoscaling works</span></div>
+			<div class="row nowrap"><span class="ic sm">[[FaCubes]]</span><span>Eight small services behind the website</span></div>
+			<div class="row nowrap"><span class="ic sm">[[FaChartLine]]</span><span>Sales are 20 times a normal evening</span></div>
+		</div>
+		<div class="stack">
+			<div class="bubble user">I pressed Pay three times. Nothing happens!</div>
+			<div class="bubble user">Is your site down?</div>
+			<div class="who">Customers</div>
+			<div class="bubble bot">Is it down? Where is it slow? Why?</div>
+			<div class="who" style="text-align:right">The team on call</div>
+		</div>
+	</div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>Every minute of slow checkout during the sale is lost money. The team needs answers in minutes, not hours.</p></div>
+</section>
+
+<section class="slide" data-title="Monitoring and observability">
+	<h2>Monitoring says that; observability says why</h2>
+	<div class="g g2">
+		<div class="card"><div class="row nowrap"><span class="ic lg c-orange">[[FaBell]]</span><h3 style="font-size:1.5rem">Monitoring</h3></div><p class="t-orange" style="font-size:1.2rem;font-weight:700">Is something wrong?</p><p class="label">Like</p><p><i>The warning light on a car dashboard.</i></p></div>
+		<div class="card"><div class="row nowrap"><span class="ic lg c-teal">[[FaSearch]]</span><h3 style="font-size:1.5rem">Observability</h3></div><p class="t-teal" style="font-size:1.2rem;font-weight:700">Why is it wrong, and where?</p><p class="label">Like</p><p><i>The mechanic's diagnostic computer.</i></p></div>
+	</div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>You need both: the warning light to wake you up, and the diagnostic tool to fix the car.</p></div>
+</section>
+
+<section class="slide" data-title="Three signals">
+	<h2>Three signals, three questions</h2>
+	<div class="stack" data-tabs>
+		<div role="tablist"><button class="tab" data-tab="see">The three signals</button><button class="tab" data-tab="play">Play: which signal is it?</button></div>
+		<div class="g g3" data-panel="see">
+			<div class="card"><span class="chip sig-m" style="align-self:flex-start">Metrics</span><h3 class="t-blue">How much? How fast?</h3><p>Numbers over time. Cheap to keep, good for alerts.</p><pre class="code">checkout_requests  40/s
+checkout_errors    0.1 %</pre></div>
+			<div class="card"><span class="chip sig-l" style="align-self:flex-start">Logs</span><h3 class="t-orange">What happened?</h3><p>Text records of events. Rich detail, large volume.</p><pre class="code">20:05:11 WARN  slow query
+<span class="hl">20:05:12 ERROR timeout</span></pre></div>
+			<div class="card"><span class="chip sig-t" style="align-self:flex-start">Traces</span><h3 class="t-teal">Where did the time go?</h3><p>The journey of one request across services.</p><pre class="code">checkout ██████████ 2.9 s
+ cart    ▏           40 ms
+ stock    █████████ 2.6 s</pre></div>
+		</div>
+		<div data-panel="play" class="stack">
+			<p>Which signal would tell you this?</p>
+			<ul class="cls" data-classify="Metric|Log|Trace">
+				<li data-answer="Metric" data-why="A number measured over time.">Checkout handled 40 requests per second at 19:00</li>
+				<li data-answer="Log" data-why="A text record of one event.">"20:05:12 ERROR lock wait timeout"</li>
+				<li data-answer="Trace" data-why="It follows one request across services.">This order spent 2.6 s in the stock service</li>
+				<li data-answer="Metric" data-why="A percentage over time is a metric.">Error rate went from 0.1 % to 4 %</li>
+				<li data-answer="Trace" data-why="Which services one request touched, in order.">The Pay button called cart, then payment, then stock</li>
+				<li data-answer="Log" data-why="Details written when something happened.">"Payment declined: card expired" for one customer</li>
+			</ul>
+		</div>
+	</div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>In a hospital: the vital-signs monitor (metrics), the doctor's notes (logs), the patient's route through departments (traces).</p></div>
+</section>
+
+<section class="slide" id="g-lgtm" data-section="Meet LGTM" data-title="Meet the band">
+	<h2>Meet the band: L, G, T, M</h2>
+	<div class="g g4">
+		<div class="card"><span class="ic lg c-orange" style="font-size:1.6rem;font-weight:800">L</span><h3 style="font-size:1.4rem">Loki</h3><span class="chip sig-l" style="align-self:flex-start">logs</span><p>Stores logs. Indexes labels, not every word, so it stays cheap.</p></div>
+		<div class="card"><span class="ic lg c-berry" style="font-size:1.6rem;font-weight:800">G</span><h3 style="font-size:1.4rem">Grafana</h3><span class="chip" style="--c:var(--berry);align-self:flex-start">the screen</span><p>Dashboards, Explore and alerts on top of the other three.</p></div>
+		<div class="card"><span class="ic lg c-teal" style="font-size:1.6rem;font-weight:800">T</span><h3 style="font-size:1.4rem">Tempo</h3><span class="chip sig-t" style="align-self:flex-start">traces</span><p>Stores traces, and can turn them into metrics.</p></div>
+		<div class="card"><span class="ic lg c-blue" style="font-size:1.6rem;font-weight:800">M</span><h3 style="font-size:1.4rem">Mimir</h3><span class="chip sig-m" style="align-self:flex-start">metrics</span><p>Stores metrics for the long term. Speaks <span class="term" data-def="An open-source metrics system. Mimir accepts the same data and the same query language, PromQL.">Prometheus</span>.</p></div>
+	</div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>LGTM also means "looks good to me", what engineers write when they approve a change. All four are open source.</p></div>
+</section>
+
+<section class="slide" data-title="How the four connect">
+	<h2>How the four connect</h2>
+	<div class="stack" data-steps>
+		<div class="flow">
+			<div class="node fill" data-step="1"><b>Kad Doi services</b><span class="small muted">instrumented with <span class="term" data-def="OpenTelemetry: the open, vendor-neutral standard for producing metrics, logs and traces.">OpenTelemetry</span></span></div><span class="arr">→</span>
+			<div class="node" data-step="2"><b>Alloy</b><span class="small muted">collector: sorts the signals</span></div><span class="arr">→</span>
+			<div class="stack" style="flex:1 1 0;gap:.4rem;min-width:0" data-step="3">
+				<div class="node fill sig-l" style="--c:var(--orange)"><b>Loki</b><span class="small muted">logs</span></div>
+				<div class="node fill sig-t" style="--c:var(--teal)"><b>Tempo</b><span class="small muted">traces</span></div>
+				<div class="node fill sig-m" style="--c:var(--blue)"><b>Mimir</b><span class="small muted">metrics</span></div>
+				<span class="small muted" style="text-align:center">all kept in cheap object storage</span>
+			</div><span class="arr">→</span>
+			<div class="node fill" style="--c:var(--berry)" data-step="4"><b>Grafana</b><span class="small muted">dashboards and alerts</span></div><span class="arr">→</span>
+			<div class="node" data-step="5"><span class="ic c-wine" style="align-self:center">[[FaUsers]]</span><b>the team</b></div>
+		</div>
+		<p data-cap="1">Each service reports what it does, using OpenTelemetry.</p>
+		<p data-cap="2">Alloy receives everything and sends each signal to the right store.</p>
+		<p data-cap="3">Logs go to Loki, traces to Tempo, metrics to Mimir. All three keep data in object storage, such as S3.</p>
+		<p data-cap="4">Grafana reads all three stores and shows them on one screen.</p>
+		<p data-cap="5">When a number crosses a line, Grafana alerts the team.</p>
+		<div data-step-ctrl></div>
+	</div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>Apps send signals, Alloy collects them, three stores keep them, and Grafana shows them on one screen.</p></div>
+</section>
+
+<section class="slide" id="g-red" data-section="RED" data-title="RED">
+	<h2>RED: three numbers for every service</h2>
+	<div class="g g3">
+		<div class="card"><div class="row nowrap"><span class="big" style="color:var(--blue)">R</span><div><h3>Rate</h3><p class="small muted">Requests per second</p></div></div><p><b>How busy are we?</b></p><p class="label">Checkout, normal evening</p><p class="t-blue" style="font-size:1.4rem;font-weight:800">40 per second</p></div>
+		<div class="card"><div class="row nowrap"><span class="big" style="color:var(--berry)">E</span><div><h3>Errors</h3><p class="small muted">Requests that fail</p></div></div><p><b>Are customers getting failures?</b></p><p class="label">Checkout, normal evening</p><p class="t-berry" style="font-size:1.4rem;font-weight:800">0.1 %</p></div>
+		<div class="card"><div class="row nowrap"><span class="big" style="color:var(--orange)">D</span><div><h3>Duration</h3><p class="small muted">How long a request takes</p></div></div><p><b>Are customers waiting?</b></p><p class="label">Checkout, normal evening</p><p class="t-orange" style="font-size:1.4rem;font-weight:800"><span class="term" data-def="95th percentile: 95 of every 100 requests were faster than this. It shows what the slow customers feel.">p95</span>: 300 ms</p></div>
+	</div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>At a coffee counter: orders per minute, wrong orders, and how long people wait. If those are fine, customers are fine.</p></div>
+</section>
+
+<section class="slide" data-title="RED simulator">
+	<h2>Try it: the RED simulator</h2>
+	<div class="split" style="--cols: 1fr 1.2fr">
+		<div class="card out stack">
+			<div class="row"><span class="small muted">Presets:</span><button class="tab" type="button" data-preset="40,0">Normal evening</button><button class="tab" type="button" data-preset="800,0">11.11, healthy</button><button class="tab" type="button" data-preset="800,95">11.11, missing index</button></div>
+			<label for="sim-v">Visitors per second: <b id="sim-v-n">40</b></label>
+			<input type="range" id="sim-v" min="10" max="1000" step="10" value="40">
+			<label for="sim-k">Database slowness: <b id="sim-k-n">none</b></label>
+			<input type="range" id="sim-k" min="0" max="100" step="5" value="0">
+			<p class="small muted">Illustrative numbers for Kad Doi's checkout.</p>
+		</div>
+		<div class="stack">
+			<div class="g g3" style="gap:.6rem">
+				<div class="stat" id="s-r"><span class="small">Rate</span><b id="v-r">40/s</b></div>
+				<div class="stat" id="s-e"><span class="small">Errors</span><b id="v-e">0.1 %</b></div>
+				<div class="stat" id="s-d"><span class="small">Duration p95</span><b id="v-d">0.3 s</b></div>
+			</div>
+			<div class="alert" id="alert"></div>
+			<p class="small" id="sim-note"></p>
+		</div>
+	</div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>A busy shop is good news. Rate alone never pages anyone; Errors and Duration are what customers feel.</p></div>
+</section>
+
+<section class="slide" data-title="Why p95, not average">
+	<h2>Why p95 and not the average?</h2>
+	<div class="split" style="--cols: 1.4fr 1fr">
+		<div class="card out stack">
+			<p class="label">20 customers at checkout: how long each one waited</p>
+			<div class="chart" id="p95-chart"></div>
+			<label for="slow">Customers stuck behind the slow query: <b id="slow-n">2</b> of 20</label>
+			<input type="range" id="slow" min="0" max="8" step="1" value="2">
+		</div>
+		<div class="stack">
+			<div class="stat"><span class="small">Average wait</span><b id="avg">0.6 s</b></div>
+			<div class="stat bad" id="s-p95"><span class="small">p95 wait</span><b id="p95">3.0 s</b></div>
+			<p id="p95-msg"></p>
+		</div>
+	</div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>The average hides the unlucky customers. p95 tells you what 1 customer in 20 is living through.</p></div>
+</section>
+
+<section class="slide" data-title="RED, USE, Golden Signals">
+	<h2>RED, USE and the Four Golden Signals</h2>
+	<div class="tscroll"><table class="t">
+		<thead><tr><th>Method</th><th>Looks at</th><th>Measures</th><th>Answers</th></tr></thead>
+		<tbody>
+			<tr><td>RED</td><td>Services and their requests</td><td>Rate, Errors, Duration</td><td>Is the customer's experience good?</td></tr>
+			<tr><td>USE</td><td>Resources: CPU, memory, disk</td><td>Utilisation, Saturation, Errors</td><td>Is a machine the bottleneck?</td></tr>
+			<tr><td>Four Golden Signals</td><td>Services</td><td>Latency, Traffic, Errors, Saturation</td><td>RED, plus how full the system is</td></tr>
+		</tbody>
+	</table></div>
+	<div class="row"><span class="chip sig-m" style="font-size:1rem;padding:.5rem 1.1rem">RED on every service</span><b style="font-size:1.4rem">+</b><span class="chip" style="--c:var(--gray);font-size:1rem;padding:.5rem 1.1rem">USE on every machine</span></div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>RED is the customer's view, USE is the machine's view. Start with RED: it is what the business feels.</p></div>
+</section>
+
+<section class="slide" data-title="Where RED lives">
+	<h2>Where RED lives in LGTM</h2>
+	<div class="split">
+		<div class="stack" data-tabs>
+			<div role="tablist"><button class="tab sig-m" data-tab="p1">1 · App metrics</button><button class="tab sig-t" data-tab="p2">2 · Span metrics</button><button class="tab" style="--c:var(--berry)" data-tab="p3">3 · TraceQL metrics</button></div>
+			<div class="card" data-panel="p1"><h3>The application reports RED itself</h3><p>Code counts requests and errors and times them, then sends the numbers to Mimir.</p></div>
+			<div class="card" data-panel="p2"><h3>Tempo counts every request it traces</h3><p>The <b>metrics-generator</b> reads each trace and writes RED into Mimir as <span class="term" data-def="Metrics that Tempo computes from traces: request counts, errors and durations per service.">span metrics</span>. No code change.</p></div>
+			<div class="card" data-panel="p3"><h3>New in Tempo 3.0: ask the traces directly</h3><p>TraceQL metrics are generally available, so RED can come straight from stored traces, without the metrics-generator.</p></div>
+		</div>
+		<pre class="code"><span class="hl"># Rate</span>
+sum(rate(traces_spanmetrics_calls_total
+  {service="checkout"}[5m]))
+<span class="hl"># Errors</span>
+sum(rate(traces_spanmetrics_calls_total
+  {service="checkout",
+   status_code="STATUS_CODE_ERROR"}[5m]))
+<span class="hl"># Duration, p95</span>
+histogram_quantile(0.95, sum by (le) (
+  rate(traces_spanmetrics_latency_bucket
+    {service="checkout"}[5m])))
+<span class="hl"># Rate, straight from traces (Tempo 3.0)</span>
+{ resource.service.name = "checkout" } | rate()</pre>
+	</div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>Tempo can count every request it traces, so you get RED for every service without changing application code.</p></div>
+</section>
+
+<section class="slide" data-title="Three links">
+	<h2>Three links turn four tools into one</h2>
+	<div class="split">
+		<div class="stack">
+			<div class="card"><div class="row nowrap top"><span class="ic c-blue">1</span><div><h3>Exemplars: metric → trace</h3><p>A dot on a graph carries one trace ID. Click it and Tempo opens that request.</p></div></div></div>
+			<div class="card"><div class="row nowrap top"><span class="ic c-teal">2</span><div><h3>Trace → logs, and back</h3><p>From a slow span, Grafana opens Loki filtered to that service, time and trace ID.</p></div></div></div>
+			<div class="card"><div class="row nowrap top"><span class="ic c-orange">3</span><div><h3>Shared labels: metric → logs</h3><p>The same service name on every signal lets you jump from a graph to its logs.</p></div></div></div>
+		</div>
+		<div class="card gold"><div class="row nowrap"><span class="ic c-wine">[[FaLink]]</span><h3>What makes the links work</h3></div><ul class="dots"><li>The same service name on every signal</li><li>The trace ID written into every log line</li><li>Clocks that agree across servers</li></ul></div>
+	</div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>One click takes you from a spike on a graph, to the exact slow request, to the log line that explains it.</p></div>
+</section>
+
+<section class="slide" id="g-s1" data-section="One incident" data-title="Step 1: alert">
+	<h2>Step 1, 20:05: an alert on Duration</h2>
+	<div class="incident" data-now="0"></div>
+	<div class="split">
+		<div class="card out" style="border:2px solid var(--berry)">
+			<div class="row"><span class="chip" style="--c:var(--berry)">FIRING</span><h3 style="font-size:1.4rem">Checkout is slow</h3></div>
+			<div class="row nowrap"><span class="ic sm c-gray">[[FaClock]]</span><span>p95 duration is 2.8 s (limit 2 s) for 5 minutes</span></div>
+			<div class="row nowrap"><span class="ic sm c-gray">[[FaCubes]]</span><span>Service: checkout-api</span></div>
+			<div class="row nowrap"><span class="ic sm c-gray">[[FaBell]]</span><span>Sent to the on-call phone and the team chat</span></div>
+			<pre class="code">histogram_quantile(0.95, ...) > 2   for: 5m</pre>
+		</div>
+		<div class="card"><span class="ic c-orange">[[FaLightbulb]]</span><h3>Why alert on RED and not on CPU?</h3><p>CPU at 90 % may be perfectly fine. A slow checkout never is.</p><p>Alert on what the customer feels, then use the other signals to find the cause.</p></div>
+	</div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>The alert describes a customer problem in one sentence. Anyone on the team can understand it.</p></div>
+</section>
+
+<section class="slide" id="g-s2" data-title="Step 2: dashboard">
+	<h2>Step 2, 20:07: the RED dashboard</h2>
+	<div class="incident" data-now="1"></div>
+	<div class="g g3">
+		<div class="card out"><p class="label t-blue">Rate: requests per second</p><div class="chart" id="d-r"></div></div>
+		<div class="card out"><p class="label t-berry">Errors: % of requests</p><div class="chart" id="d-e"></div></div>
+		<div class="card out"><p class="label t-orange">Duration: p95 in seconds</p><div class="chart" id="d-d"></div></div>
+	</div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>Rate is high, but that is the sale we planned. Errors and Duration are the problem, and they started together. Illustrative numbers.</p></div>
+</section>
+
+<section class="slide" id="g-s3" data-title="Step 3: trace">
+	<h2>Step 3, 20:10: one click to the trace</h2>
+	<div class="incident" data-now="2"></div>
+	<p class="muted small">Opened from an <span class="term" data-def="A dot on a metric graph that links to one real example request, its trace.">exemplar</span> on the Duration panel · trace_id 4bf92f35 · tap a bar for details</p>
+	<div class="wf noswipe" id="wf"></div>
+	<div class="card gold" id="span-detail"></div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>Of 2.9 seconds, 2.5 are spent in one database query inside the inventory service. Everything else is fast.</p></div>
+</section>
+
+<section class="slide" id="g-s4" data-title="Step 4: logs">
+	<h2>Step 4, 20:13: from the trace to the logs</h2>
+	<div class="incident" data-now="3"></div>
+	<div class="split" style="--cols: 1.6fr 1fr">
+		<div class="stack">
+			<pre class="code"><span class="dim">{service_name="inventory-service"} | trace_id="4bf92f35"</span>
+
+20:05:11 WARN  slow query 2512 ms: SELECT stock
+<span class="hl">20:05:11 WARN  plan: full scan on flash_sale_items</span>
+20:05:11 INFO  rows examined 480000, returned 1
+20:05:12 ERROR lock wait timeout, request aborted</pre>
+			<div class="card"><div class="row nowrap"><span class="ic c-teal">[[FaLink]]</span><p>Trace to logs wrote that first line for us: service, time window and trace ID. It is <span class="term" data-def="LogQL: the query language of Loki, similar to PromQL.">LogQL</span>.</p></div></div>
+		</div>
+		<div class="card"><span class="ic c-berry">[[FaSearch]]</span><h3>Root cause</h3><p>The new flash-sale table has no index. Every stock check reads 480,000 rows to return one.</p><p><b>The fix:</b> add the missing index.</p></div>
+	</div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>The log line says what the graph and the trace could not: why the query is slow.</p></div>
+</section>
+
+<section class="slide" id="g-s5" data-title="Step 5: fixed">
+	<h2>Step 5, 20:20: fix, then watch RED recover</h2>
+	<div class="incident" data-now="4"></div>
+	<div class="split" style="--cols: 1.5fr 1fr">
+		<div class="card out stack">
+			<div class="row between"><p class="label t-orange">Duration: p95 in seconds</p><button class="btn primary" id="replay" type="button">▶ Replay the fix</button></div>
+			<div class="chart" id="fix-chart"></div>
+		</div>
+		<div class="stack">
+			<div class="stat"><b class="t-berry">15 min</b><span class="small">from alert to fix</span></div>
+			<div class="stat"><b class="t-berry">3 clicks</b><span class="small">graph, trace, log line</span></div>
+			<div class="stat"><b class="t-berry">1 index</b><span class="small">was the whole fix</span></div>
+		</div>
+	</div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>Time to repair is a business number. Linked signals turn hours of searching into minutes.</p></div>
+</section>
+
+<section class="slide" data-section="And beyond" data-title="What changed in 2026">
+	<h2>What changed in 2026</h2>
+	<div class="g g2">
+		<div class="card"><div class="row nowrap top"><span class="ic c-berry">[[FaChartBar]]</span><div><h3>Grafana 13 (April 2026)</h3><p>Faster dashboards, plus Grafana Advisor to check the health of your setup.</p></div></div></div>
+		<div class="card"><div class="row nowrap top"><span class="ic c-orange">[[FaFileAlt]]</span><div><h3>Loki: a new architecture</h3><p>Uses <span class="term" data-def="Apache Kafka: a durable log of messages that many systems use to move data safely.">Kafka</span> to keep incoming logs safe, built for much larger scale.</p></div></div></div>
+		<div class="card"><div class="row nowrap top"><span class="ic c-teal">[[FaProjectDiagram]]</span><div><h3>Tempo 3.0</h3><p>TraceQL metrics are generally available: RED straight from stored traces.</p></div></div></div>
+		<div class="card"><div class="row nowrap top"><span class="ic c-blue">[[FaDatabase]]</span><div><h3>Mimir 3.0 (November 2025)</h3><p>Separate read and write paths, and a new, faster query engine.</p></div></div></div>
+		<div class="card"><div class="row nowrap top"><span class="ic c-wine">[[FaCodeBranch]]</span><div><h3>OBI 1.0</h3><p>Beyla was donated to OpenTelemetry as OBI, which reached version 1.0.</p></div></div></div>
+		<div class="card"><div class="row nowrap top"><span class="ic c-orange">[[FaRobot]]</span><div><h3>Grafana Assistant</h3><p>AI helper. Generally available in Grafana Cloud; free preview for self-managed.</p></div></div></div>
+	</div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>Not only AI: an assistant is only as good as the signals, labels and trace IDs you give it. Checked on 1 December 2026.</p></div>
+</section>
+
+<section class="slide" data-title="The rest of the family">
+	<h2>And beyond: the rest of the family</h2>
+	<div class="g g2">
+		<div class="card"><div class="row nowrap top"><span class="ic c-wine">[[FaPlug]]</span><div><h3>OpenTelemetry</h3><p>The open standard for producing all three signals. Works with any backend.</p></div></div></div>
+		<div class="card"><div class="row nowrap top"><span class="ic c-gray">[[FaStream]]</span><div><h3>Alloy</h3><p>The collector: receives signals and passes them to the right store.</p></div></div></div>
+		<div class="card"><div class="row nowrap top"><span class="ic c-berry">[[FaFire]]</span><div><h3>Pyroscope</h3><p>Profiles: which code burns the CPU. Often called the fourth signal.</p></div></div></div>
+		<div class="card"><div class="row nowrap top"><span class="ic c-orange">[[FaTachometerAlt]]</span><div><h3>k6</h3><p>Load testing. Rehearse 11.11 before it happens.</p></div></div></div>
+		<div class="card"><div class="row nowrap top"><span class="ic c-teal">[[FaTools]]</span><div><h3>Beyla and OBI</h3><p>Automatic instrumentation using <span class="term" data-def="A Linux kernel feature that lets tools watch programs from outside, without changing their code.">eBPF</span>. Now part of OpenTelemetry as OBI.</p></div></div></div>
+		<div class="card"><div class="row nowrap top"><span class="ic c-blue">[[FaCloud]]</span><div><h3>Grafana Cloud</h3><p>The same stack run for you as a managed service, with a free tier.</p></div></div></div>
+	</div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>Start with the four letters. Add a family member only when you have the question it answers.</p></div>
+</section>
+
+<section class="slide" data-title="Try it this weekend">
+	<h2>Try it this weekend</h2>
+	<div class="split">
+		<div class="stack">
+			<div class="row nowrap top"><span class="ic c-berry">1</span><div><h3>Run one container</h3><p>The whole stack on your laptop.</p></div></div>
+			<div class="row nowrap top"><span class="ic c-wine">2</span><div><h3>Send signals from one app</h3><p>Add OpenTelemetry to a service you know.</p></div></div>
+			<div class="row nowrap top"><span class="ic c-wine">3</span><div><h3>Build a RED dashboard</h3><p>Three panels: Rate, Errors, Duration.</p></div></div>
+			<div class="row nowrap top"><span class="ic c-wine">4</span><div><h3>Add one alert on Duration</h3><p>On what the customer feels.</p></div></div>
+		</div>
+		<div class="stack">
+			<pre class="code" id="cmd">docker run -p 3000:3000 \
+  -p 4317:4317 -p 4318:4318 \
+  grafana/otel-lgtm</pre>
+			<div class="row"><button class="btn primary" type="button" data-copy="#cmd">Copy</button><span class="small muted">Then open http://localhost:3000</span></div>
+			<p class="small muted">The grafana/otel-lgtm image bundles an OpenTelemetry collector, Prometheus, Loki, Tempo, Pyroscope and Grafana. For learning, not production.</p>
+			<div class="card"><div class="row nowrap top"><span class="ic c-teal">[[FaStore]]</span><div><h3>Not a developer?</h3><p>Ask your team one question on Monday: what is our RED for checkout?</p></div></div></div>
+		</div>
+	</div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>One container, one app, three panels, one alert. That is a working observability setup.</p></div>
+</section>
+
+<section class="slide" data-title="Take this home">
+	<h2>Take this home</h2>
+	<div class="split" style="--cols: 1.5fr 1fr">
+		<div class="stack">
+			<div class="row nowrap top"><span class="ic lg c-wine">1</span><div><h3>Three signals, three questions</h3><p>Metrics: how much. Logs: what happened. Traces: where.</p></div></div>
+			<div class="row nowrap top"><span class="ic lg c-wine">2</span><div><h3>RED is the customer's view</h3><p>Rate, Errors, Duration for every service. Alert on these.</p></div></div>
+			<div class="row nowrap top"><span class="ic lg c-wine">3</span><div><h3>The links are the value</h3><p>Graph to trace to log line, in three clicks.</p></div></div>
+		</div>
+		<div class="card gold"><div class="row nowrap"><span class="ic c-orange">[[FaExclamationTriangle]]</span><h3>Three mistakes to avoid</h3></div><ul class="dots"><li>Alerting on CPU instead of customer pain</li><li>Logs without a trace ID</li><li>Dashboards that nobody looks at</li></ul></div>
+	</div>
+	<div class="plain"><span class="ic">[[FaLightbulb]]</span><p>Kad Doi remembered its customers, survived the sale and fixed checkout in 15 minutes. Not only AI.</p></div>
+</section>
+
+{{CHALLENGE}}
+
+<section class="slide" data-section="Closing" data-title="Thank you">
+	<div class="panel">
+		<h1>Thank you</h1>
+		<p class="sub gold">Questions are welcome now, or find me at the closing.</p>
+		<p class="mono">linkedin.com/in/pitichampeethong</p>
+		<p>Next: Redeem, Lucky Draw and Closing at 16:05.</p>
+		{{PARTNERS}}
+	</div>
+</section>

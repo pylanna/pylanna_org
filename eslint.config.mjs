@@ -18,6 +18,7 @@ const eslintConfig = [
       "out/**",
       "build/**",
       "next-env.d.ts",
+      "cnx-devs-day-2026/**",
     ],
   },
 ];

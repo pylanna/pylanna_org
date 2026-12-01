@@ -35,6 +35,18 @@ The ordered time slots of one Event, from registration to closing.
 One presented topic slot in an Agenda, such as "Cloud Solution 101". Registration, meals and closing are breaks, not Sessions.
 _Avoid_: Talk, track
 
+**Deck**:
+The slides presented in one Session. Each Session has exactly one Deck.
+_Avoid_: Presentation, slideshow
+
+**Challenge**:
+The day-long quiz of a Devs Day, announced at the keynote and redeemed at closing.
+_Avoid_: Quiz (alone), game
+
+**Challenge Question**:
+One multiple-choice question in the Challenge. Each Session contributes ten, asked after its content.
+_Avoid_: Q&A (that is the open questions from the audience)
+
 **Speaker**:
 A person who presents a Session. Shown only once confirmed; none are announced for CNX Devs Day 2026 yet.
 
@@ -59,4 +71,5 @@ The community shown as the organiser of an Event. Always PyLanna; a co-organiser
 
 - An **Upcoming Event** moves into **Event History** once its date has passed.
 - An **Event** has one **Agenda**, made of **Sessions**, and zero or more **Speakers** and **Partners**.
+- A **Session** has one **Deck** and contributes ten **Challenge Questions** to the **Challenge**.
 - The **Host** approves each **Request to Join**, up to the number of **Seats**.
