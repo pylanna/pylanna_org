@@ -33,6 +33,10 @@ export type PyLannaEvent = {
 		name: string;
 		address?: string;
 		mapUrl: string;
+		// Where inside the venue, and how to walk there
+		room?: string;
+		directions?: string[];
+		routeMap?: { src: string; width: number; height: number; alt: string };
 	};
 	seats?: number;
 	registration: {
@@ -68,6 +72,19 @@ export const events: PyLannaEvent[] = [
 				"Suthep, Mueang Chiang Mai District, Chiang Mai 50200, Thailand",
 			mapUrl:
 				"https://www.google.com/maps/search/?api=1&query=18.764784%2C%2098.937065",
+			room: "NSP Exhibition Hall, 1st floor",
+			directions: [
+				"Park at the front parking.",
+				"Walk up the steps into the main hallway.",
+				"Turn right along the covered hallway.",
+				"Enter through the glass door with the NSP Exhibition Hall sign, next to the wooden bench.",
+			],
+			routeMap: {
+				src: "/events/cnx-devs-day-route-map.jpg",
+				width: 1268,
+				height: 2000,
+				alt: "Route map from the front parking at STeP CMU, up the main hallway and right to the NSP Exhibition Hall on the 1st floor",
+			},
 		},
 		seats: 50,
 		registration: {

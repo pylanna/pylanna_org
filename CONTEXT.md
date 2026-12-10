@@ -42,6 +42,10 @@ A person who presents a Session. Shown only once confirmed; none are announced f
 An organisation whose logo is shown on an Event as a supporter (Sukjai Lab, MongoDB, PDKM and I Gear Geek for CNX Devs Day 2026).
 _Avoid_: Sponsor (unless the organisation is confirmed as paying)
 
+**Venue**:
+The place an Event is held, such as CMU STeP. The **Room** is the specific space inside it where attendees go; for CNX Devs Day 2026, the NSP Exhibition Hall on the 1st floor.
+_Avoid_: Location (for the Room)
+
 **Seats**:
 The fixed number of participants an Event can admit.
 

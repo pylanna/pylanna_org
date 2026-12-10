@@ -51,6 +51,7 @@ const EventCard: React.FC<EventCardProps> = ({ event }) => {
 						rel="noopener noreferrer"
 						className="underline-offset-4 hover:underline"
 					>
+						{event.venue.room ? `${event.venue.room}, ` : ""}
 						{event.venue.name}
 					</a>
 				</li>

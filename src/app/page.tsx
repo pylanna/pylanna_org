@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import EventAgenda from "@/components/events/EventAgenda";
 import EventHero from "@/components/events/EventHero";
+import EventLocation from "@/components/events/EventLocation";
 import EventPartners from "@/components/events/EventPartners";
 import SchemaScript from "@/config/seo/SchemaScript";
 import { buildEventSchema } from "@/config/seo/event.schema";
@@ -46,6 +47,7 @@ export default function Home() {
 			<SchemaScript schema={buildEventSchema(event)} />
 			<EventHero event={event} />
 			{event.agenda && <EventAgenda agenda={event.agenda} />}
+			{event.venue.routeMap && <EventLocation venue={event.venue} />}
 			{event.partners && <EventPartners partners={event.partners} />}
 			<p className="mt-12 text-center">
 				<Link
