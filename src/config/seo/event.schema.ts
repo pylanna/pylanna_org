@@ -19,7 +19,7 @@ export function buildEventSchema(event: PyLannaEvent) {
 		eventAttendanceMode: "https://schema.org/OfflineEventAttendanceMode",
 		location: {
 			"@type": "Place",
-			name: event.venue.name,
+			name: [event.venue.room, event.venue.name].filter(Boolean).join(", "),
 			address: {
 				"@type": "PostalAddress",
 				addressLocality: "Chiang Mai",

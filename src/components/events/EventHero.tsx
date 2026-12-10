@@ -132,8 +132,19 @@ const EventHero: React.FC<EventHeroProps> = ({ event }) => {
 			</dl>
 
 			<p className="mt-4 text-center text-sm md:text-base text-wine-berry-900">
+				{event.venue.room && (
+					<strong className="block">{event.venue.room}</strong>
+				)}
 				{event.venue.name}
 				{event.venue.address ? `, ${event.venue.address}` : ""}
+				{event.venue.routeMap && (
+					<a
+						href="#getting-there"
+						className="mt-1 block font-semibold underline underline-offset-4"
+					>
+						How to get there
+					</a>
+				)}
 			</p>
 
 			<div className="mt-8 flex flex-col items-center gap-2">
