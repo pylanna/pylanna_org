@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 import { FaCalendarDays, FaClock, FaLocationDot } from "react-icons/fa6";
 import RegisterButton from "@/components/events/RegisterButton";
 import {
@@ -56,6 +57,45 @@ const EventCard: React.FC<EventCardProps> = ({ event }) => {
 					</a>
 				</li>
 			</ul>
+
+			{event.photo && (
+				<Image
+					src={event.photo.src}
+					alt={event.photo.alt}
+					width={event.photo.width}
+					height={event.photo.height}
+					sizes="(min-width: 896px) 816px, 100vw"
+					className="mt-5 w-full h-auto rounded-2xl"
+				/>
+			)}
+
+			{event.slides && (
+				<div className="mt-6">
+					<h4 className="text-xl font-extrabold text-wine-berry-950 dark:text-cream-can-300">
+						Slides
+					</h4>
+					<ol className="mt-2 divide-y divide-wine-berry-100 dark:divide-neutral-700">
+						{event.slides.map((slides) => (
+							<li
+								key={slides.url}
+								className="py-3"
+							>
+								<a
+									href={slides.url}
+									target="_blank"
+									rel="noopener noreferrer"
+									className="font-semibold text-wine-berry-700 dark:text-cream-can-300 underline underline-offset-4"
+								>
+									{slides.title}
+								</a>
+								<p className="mt-1 text-neutral-700 dark:text-neutral-300">
+									{slides.description}
+								</p>
+							</li>
+						))}
+					</ol>
+				</div>
+			)}
 
 			<div className="mt-5">
 				{isPast ? (

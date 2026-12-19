@@ -24,6 +24,9 @@ A slogan shown with an Event but not part of its name. For CNX Devs Day 2026 it 
 **Upcoming Event**:
 The one Event whose date has not yet passed; it is the one the homepage promotes.
 
+**Recap**:
+What is added to a past Event: its group photo and the **Slides** from its Sessions, each with a short description.
+
 **Event History**:
 The visible list of past Events, kept on the site rather than removed once an Event is over.
 _Avoid_: Archive, old events
