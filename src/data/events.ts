@@ -14,6 +14,12 @@ export type AgendaItem = {
 	isBreak?: boolean;
 };
 
+export type EventSlides = {
+	title: string;
+	description: string;
+	url: string;
+};
+
 export type EventKind = "Meetup" | "Devs Day";
 
 export type PyLannaEvent = {
@@ -50,10 +56,16 @@ export type PyLannaEvent = {
 	// `text` is the part of the title shown beside the logo image
 	logo?: { src: string; width: number; height: number; text?: string };
 	ogImage?: string;
+	// Added after the event has happened
+	photo?: { src: string; width: number; height: number; alt: string };
+	slides?: EventSlides[];
 };
 
 // All events are in Chiang Mai, so dates are compared in Asia/Bangkok (UTC+7)
 const BANGKOK_OFFSET = "+07:00";
+
+const CNX_SLIDES_URL =
+	"https://github.com/pylanna/cnx-devs-day-2026/blob/main/slides/";
 
 export const events: PyLannaEvent[] = [
 	{
@@ -159,6 +171,50 @@ export const events: PyLannaEvent[] = [
 			text: "Devs Day 2026",
 		},
 		ogImage: "/og-cnx-devs-day.png",
+		photo: {
+			src: "/events/cnx-devs-day-2026-group.jpg",
+			width: 1600,
+			height: 1200,
+			alt: "Group photo of CNX Devs Day 2026 attendees in the event hall",
+		},
+		slides: [
+			{
+				title: "Not Only AI",
+				description:
+					"Explores how AI fits beyond the model itself, including practical considerations for real-world development.",
+				url: `${CNX_SLIDES_URL}01-Not-Only-AI_Tananut-Panyagosa_CNX-Devs-Day-2026.pdf`,
+			},
+			{
+				title: "Designing a Database for an AI Memory Layer",
+				description:
+					"Covers database design patterns for storing and retrieving memory in AI applications.",
+				url: `${CNX_SLIDES_URL}02-Designing%20DB%20for%20AI%20Memory%20Layer.pdf`,
+			},
+			{
+				title: "vLLM: Efficiently Serving a Local LLM at Scale",
+				description:
+					"Explains vLLM techniques for efficient, scalable local LLM serving.",
+				url: `${CNX_SLIDES_URL}03-vLLM%20Efficiently%20Serving%20a%20Local%20LLM%20Model%20at%20Scale.pdf`,
+			},
+			{
+				title: "Collaborative Architecture Meets Platform Engineering",
+				description:
+					"Examines collaboration between architecture and platform engineering teams.",
+				url: `${CNX_SLIDES_URL}04-Where%20Collaborative%20Architecture%20meets%20Platform%20Engineering.pdf`,
+			},
+			{
+				title: "Cloud Solution 101",
+				description:
+					"Introduces foundational concepts and considerations for cloud solutions.",
+				url: `${CNX_SLIDES_URL}05-cloud-solution-101.pdf`,
+			},
+			{
+				title: "Grafana and Friends: LGTM and Beyond",
+				description:
+					"Presents the LGTM observability stack and Grafana's broader ecosystem.",
+				url: `${CNX_SLIDES_URL}06-grafana-and-friends-lgtm-and-beyond.pdf`,
+			},
+		],
 	},
 	{
 		slug: "pylanna-x-thmug-meetup-06",
