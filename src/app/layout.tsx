@@ -35,6 +35,9 @@ const sarabun = Sarabun({
 
 export const metadata: Metadata = siteMetadata;
 
+// Rebuild static pages hourly so the footer year stays current
+export const revalidate = 3600;
+
 export default function RootLayout({
 	children,
 }: {

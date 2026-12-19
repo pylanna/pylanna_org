@@ -1,11 +1,19 @@
 import React from "react";
 
+const FIRST_YEAR = 2025;
+
 const Footer: React.FC = () => {
+	// Bangkok time, so the year turns over at local midnight
+	const currentYear = new Intl.DateTimeFormat("en-GB", {
+		year: "numeric",
+		timeZone: "Asia/Bangkok",
+	}).format(new Date());
+
 	return (
 		<footer className="w-full bg-wine-berry-950 text-cream-can-300 p-8 text-center text-sm mt-auto shadow-inner">
 			<div className="max-w-7xl mx-auto space-y-3">
 				<p className="text-base font-semibold">
-					&copy; {new Date().getFullYear()} PyLanna - Python User Group
+					&copy; {FIRST_YEAR} - {currentYear} PyLanna - Python User Group
 					Community of Northern Thailand
 				</p>
 
